@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AuditAI
 
-## Getting Started
+AuditAI is a browser-first AI compliance auditor for ISO 42001 and the EU AI Act. It helps teams inventory AI systems, assess risks, map controls, collect evidence, and generate audit-ready summaries without storing audit data on a server.
 
-First, run the development server:
+## Stack
+
+- Next.js 14 App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui-compatible component structure
+- Lucide React icons
+- Local-first storage with `localStorage` and future IndexedDB support
+- Optional Node proxy for Groq API calls
+
+## Setup
+
+1. Use the project Node version:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+source ~/.nvm/nvm.sh
+nvm use
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+pnpm install
+cd server && pnpm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Create your environment file:
 
-## Learn More
+```bash
+cp .env.example .env
+```
 
-To learn more about Next.js, take a look at the following resources:
+4. Start the web app:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. Start the proxy in a second terminal if you need Groq-backed routes:
 
-## Deploy on Vercel
+```bash
+cd server
+pnpm dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/` application routes, including the landing page and dashboard flow
+- `components/` shared landing, dashboard, and UI primitives
+- `lib/storage/` browser-only storage helpers
+- `lib/api/groq.ts` client helper for calling the Groq proxy
+- `data/controls.json` starter control catalog
+- `server/` Express proxy scaffold for Groq integrations
+
+## Notes
+
+- Browser audit data should stay in `localStorage` or IndexedDB only.
+- `GROQ_API_KEY` must stay server-side and never be exposed to client code.
+- The repo includes a `components.json` and CSS variables so `shadcn/ui` can be fully initialized on top of this scaffold.

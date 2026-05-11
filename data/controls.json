@@ -1,0 +1,16 @@
+[
+  {
+    "id": "iso-42001-5.2",
+    "framework": "ISO 42001",
+    "title": "AI policy",
+    "category": "Governance",
+    "description": "Document and maintain a policy for the development, provision, or use of AI systems."
+  },
+  {
+    "id": "euaa-9",
+    "framework": "EU AI Act",
+    "title": "Risk management system",
+    "category": "High-risk systems",
+    "description": "Establish, implement, document, and maintain a risk management system throughout the lifecycle."
+  }
+]

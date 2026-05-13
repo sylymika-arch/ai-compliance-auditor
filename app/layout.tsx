@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 import { Navbar } from "@/components/landing/Navbar";
+import { RouteGuard } from "@/components/organization/RouteGuard";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
 export const metadata: Metadata = {
@@ -19,8 +20,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans text-foreground">
         <ThemeProvider>
-          <Navbar />
-          {children}
+          <RouteGuard>
+            <Navbar />
+            {children}
+          </RouteGuard>
         </ThemeProvider>
       </body>
     </html>

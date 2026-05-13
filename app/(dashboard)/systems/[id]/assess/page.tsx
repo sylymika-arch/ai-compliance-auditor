@@ -1,22 +1,335 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  CheckCircle,
+  Loader2,
+  Shield,
+  XCircle,
+} from "lucide-react";
+
+import { assessRisk, RiskAssessmentResult } from "@/lib/actions/groq";
+import {
+  ASSESSMENTS_KEY,
+  AssessmentRecord,
+  saveAssessment,
+} from "@/lib/storage/assessments";
+import {
+  Organization,
+  ORGANIZATION_STORAGE_KEY,
+} from "@/lib/storage/organization";
+import { AISystem, SYSTEMS_KEY } from "@/lib/storage/systems";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+type LoadState = {
+  system: AISystem | null;
+  organization: Organization | null;
+};
+
+const tierStyles: Record<
+  RiskAssessmentResult["risk_tier"],
+  { badge: string; icon: JSX.Element }
+> = {
+  unacceptable: {
+    badge: "border-danger/30 bg-danger/10 text-danger",
+    icon: <XCircle className="h-4 w-4" />,
+  },
+  high: {
+    badge: "border-warning/30 bg-warning/10 text-warning",
+    icon: <AlertTriangle className="h-4 w-4" />,
+  },
+  limited: {
+    badge: "border-warning/30 bg-warning/10 text-warning",
+    icon: <Shield className="h-4 w-4" />,
+  },
+  minimal: {
+    badge: "border-success/30 bg-success/10 text-success",
+    icon: <CheckCircle className="h-4 w-4" />,
+  },
+};
 
 export default function AssessSystemPage({
   params,
 }: {
   params: { id: string };
 }) {
+  const [data, setData] = useState<LoadState>({
+    system: null,
+    organization: null,
+  });
+  const [loading, setLoading] = useState(true);
+  const [running, setRunning] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [result, setResult] = useState<RiskAssessmentResult | null>(null);
+
+  useEffect(() => {
+    const systems = JSON.parse(
+      window.localStorage.getItem(SYSTEMS_KEY) ?? "[]",
+    ) as AISystem[];
+    const organization = JSON.parse(
+      window.localStorage.getItem(ORGANIZATION_STORAGE_KEY) ?? "null",
+    ) as Organization | null;
+    const existingAssessments = JSON.parse(
+      window.localStorage.getItem(ASSESSMENTS_KEY) ?? "[]",
+    ) as AssessmentRecord[];
+
+    setData({
+      system: systems.find((item) => item.id === params.id) ?? null,
+      organization,
+    });
+
+    const existingResult = existingAssessments
+      .filter((item) => item.system_id === params.id)
+      .sort(
+        (left, right) =>
+          new Date(right.assessed_at).getTime() -
+          new Date(left.assessed_at).getTime(),
+      )[0];
+
+    if (existingResult) {
+      setResult(existingResult);
+    }
+
+    setLoading(false);
+  }, [params.id]);
+
+  const riskScore = useMemo(() => result?.risk_score ?? 0, [result]);
+
+  async function runAssessment() {
+    if (!data.system || !data.organization) {
+      setError("System or organization context is missing.");
+      return;
+    }
+
+    setRunning(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const assessment = await assessRisk(data.system, data.organization);
+      setResult(assessment);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Assessment failed.");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  function handleSave() {
+    if (!result || !data.system) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+    console.log(data.system.name);
+    try {
+      saveAssessment({
+        system_id: params.id,
+        system_name: data.system.name,
+        ...result,
+      });
+      setSuccess("Assessment saved to local storage.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to save assessment.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
   return (
-    <Card className="bg-surface">
-      <CardHeader>
-        <CardTitle>Risk assessment · {params.id}</CardTitle>
-        <CardDescription>
-          Run prompts through the Groq proxy, classify system risk, and preserve the rationale locally.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm text-muted-text">
-        <p>Recommended fields: context, intended purpose, affected users, impact severity, autonomy, and oversight.</p>
-        <p>The server proxy should read <code className="rounded bg-background px-1 py-0.5">GROQ_API_KEY</code> from the server environment only.</p>
-      </CardContent>
-    </Card>
+    <div className="space-y-6">
+      <Card className="bg-surface">
+        <CardHeader>
+          <CardTitle>Risk assessment</CardTitle>
+          <CardDescription>
+            Evaluate AI system risk using organization context, EU AI Act
+            mapping, and ISO 42001-aligned reasoning.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            <ContextRow label="System" value={data.system?.name ?? "Unknown"} />
+            <ContextRow
+              label="Organization"
+              value={data.organization?.name ?? "Unknown"}
+            />
+            <ContextRow
+              label="Industry"
+              value={data.organization?.industry ?? "Unknown"}
+            />
+            <ContextRow
+              label="Deployment"
+              value={data.system?.deployment_context ?? "Unknown"}
+            />
+          </div>
+
+          <Button
+            onClick={runAssessment}
+            disabled={running || !data.system || !data.organization}
+          >
+            {running ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Analyzing system with AI...
+              </>
+            ) : (
+              "Run Risk Assessment"
+            )}
+          </Button>
+
+          {error ? <p className="text-sm text-danger">{error}</p> : null}
+          {success ? <p className="text-sm text-success">{success}</p> : null}
+        </CardContent>
+      </Card>
+
+      {result ? (
+        <div className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
+          <Card className="bg-surface">
+            <CardHeader>
+              <CardTitle>Assessment Summary</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <Badge
+                className={`gap-2 px-4 py-2 text-sm ${tierStyles[result.risk_tier].badge}`}
+              >
+                {tierStyles[result.risk_tier].icon}
+                {result.risk_tier} risk
+              </Badge>
+
+              <div className="space-y-3">
+                <div className="flex items-end justify-between">
+                  <span className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
+                    Risk score
+                  </span>
+                  <span className="text-3xl font-semibold text-foreground">
+                    {riskScore} / 100
+                  </span>
+                </div>
+                <div className="h-3 rounded-full bg-background">
+                  <div
+                    className="h-3 rounded-full bg-primary transition-all"
+                    style={{
+                      width: `${Math.max(0, Math.min(100, riskScore))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border bg-background p-4">
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
+                  AI Reasoning
+                </p>
+                <p className="mt-3 text-sm leading-7 text-muted-text">
+                  {result.reasoning}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="space-y-4">
+            <Card className="bg-surface">
+              <CardHeader>
+                <CardTitle>Relevant Articles</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-2">
+                {result.relevant_articles.map((article) => (
+                  <Badge key={article} className="bg-primary-glow text-primary">
+                    {article}
+                  </Badge>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="bg-surface">
+              <CardHeader>
+                <CardTitle>ISO 42001 Clauses</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-2">
+                {result.iso_42001_clauses.map((clause) => (
+                  <Badge key={clause} className="bg-background text-muted-text">
+                    {clause}
+                  </Badge>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="bg-surface">
+              <CardHeader>
+                <CardTitle>Recommendations</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ol className="space-y-3 text-sm text-muted-text">
+                  {result.recommendations.map((recommendation, index) => (
+                    <li key={recommendation} className="flex gap-3">
+                      <span className="font-mono text-primary">
+                        {index + 1}.
+                      </span>
+                      <span>{recommendation}</span>
+                    </li>
+                  ))}
+                </ol>
+              </CardContent>
+            </Card>
+
+            <div className="flex flex-wrap gap-3">
+              <Button onClick={handleSave} disabled={saving}>
+                {saving ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save Assessment"
+                )}
+              </Button>
+              {success ? (
+                <Button variant="outline" asChild>
+                  <Link href="/assessments">View All Assessments</Link>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function ContextRow({
+  label,
+  value,
+}: Readonly<{
+  label: string;
+  value: string;
+}>) {
+  return (
+    <div className="rounded-xl border border-border bg-background p-4">
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
+        {label}
+      </p>
+      <p className="mt-2 text-sm text-muted-text">{value}</p>
+    </div>
   );
 }

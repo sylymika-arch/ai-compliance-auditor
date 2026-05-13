@@ -2,13 +2,18 @@ export type AISystem = {
   id: string;
   name: string;
   purpose: string;
-  owner: string;
-  frameworkScope: string[];
-  createdAt: string;
-  updatedAt: string;
+  department: string;
+  data_types: string;
+  deployment_context: string;
+  vendor: string;
+  is_third_party: boolean;
+  created_at?: string;
+  updated_at?: string;
 };
 
-const SYSTEMS_KEY = "auditai.systems";
+export type AISystemDraft = Omit<AISystem, "id" | "created_at" | "updated_at">;
+
+export const SYSTEMS_KEY = "auditai_systems";
 
 function readSystems(): AISystem[] {
   if (typeof window === "undefined") {
@@ -51,4 +56,19 @@ export function upsertSystem(system: AISystem) {
 
   writeSystems(systems);
   return system;
+}
+
+export function buildSystem(draft: AISystemDraft) {
+  const now = new Date().toISOString();
+
+  return {
+    ...draft,
+    id: crypto.randomUUID(),
+    created_at: now,
+    updated_at: now,
+  } satisfies AISystem;
+}
+
+export function saveSystemDraft(draft: AISystemDraft) {
+  return upsertSystem(buildSystem(draft));
 }

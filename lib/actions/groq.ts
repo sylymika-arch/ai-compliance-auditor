@@ -45,7 +45,7 @@ export async function assessRisk(
     const completion = await groq.chat.completions.create({
       model: "llama-3.1-8b-instant",
       temperature: 0.1,
-      max_tokens: 1000,
+      max_completion_tokens: 1000,
       response_format: { type: "json_object" },
       messages: [
         {
@@ -85,7 +85,7 @@ Return ONLY this JSON:
         },
       ],
     });
-    console.log(completion.choices[0].message.content!);
+
     const parsed = JSON.parse(completion.choices[0].message.content!);
     return { ...parsed, assessed_at: new Date().toISOString() };
   } catch (err) {

@@ -28,9 +28,9 @@ const FINDINGS_KEY = "auditai_findings";
 const EVIDENCE_KEY = "auditai_evidence";
 const REPORTS_KEY = "auditai_reports";
 
-type FindingRecord = { id: string; systemId: string };
-type EvidenceRecord = { id: string; systemId: string };
-type ReportRecord = { id: string; systemId: string; generated_at?: string };
+type FindingRecord = { system_id: string; findings: unknown[] };
+type EvidenceRecord = { id: string; system_id: string };
+type ReportRecord = { id: string; system_id: string; generated_at?: string };
 
 const riskBadgeStyles = {
   unacceptable: "border-danger/30 bg-danger/10 text-danger",
@@ -41,22 +41,13 @@ const riskBadgeStyles = {
 
 function formatDate(iso?: string) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-function DetailField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-        {label}
-      </span>
-      <span className="text-sm text-foreground">{value}</span>
-    </div>
-  );
+  const d = new Date(iso);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yy = String(d.getFullYear()).slice(2);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const min = String(d.getMinutes()).padStart(2, "0");
+  return `${dd}.${mm}.${yy} ${hh}:${min}`;
 }
 
 type AuditStepProps = {
@@ -107,7 +98,12 @@ function AuditStep({
           {completed ? completedText : pendingText}
         </p>
         {!completed && !locked && (
-          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-6 px-2 text-xs"
+            asChild
+          >
             <Link href={actionHref}>{actionLabel}</Link>
           </Button>
         )}
@@ -123,7 +119,7 @@ export default function SystemDetailPage({
 }) {
   const [system, setSystem] = useState<AISystem | null>(null);
   const [assessment, setAssessment] = useState<AssessmentRecord | null>(null);
-  const [findings, setFindings] = useState<FindingRecord[]>([]);
+  const [findings, setFindings] = useState<unknown[]>([]);
   const [evidence, setEvidence] = useState<EvidenceRecord[]>([]);
   const [report, setReport] = useState<ReportRecord | null>(null);
 
@@ -137,6 +133,7 @@ export default function SystemDetailPage({
     const allFindings = JSON.parse(
       window.localStorage.getItem(FINDINGS_KEY) ?? "[]",
     ) as FindingRecord[];
+    const systemMapping = allFindings.find((m) => m.system_id === params.id);
     const allEvidence = JSON.parse(
       window.localStorage.getItem(EVIDENCE_KEY) ?? "[]",
     ) as EvidenceRecord[];
@@ -154,11 +151,11 @@ export default function SystemDetailPage({
             new Date(left.assessed_at).getTime(),
         )[0] ?? null,
     );
-    setFindings(allFindings.filter((f) => f.systemId === params.id));
-    setEvidence(allEvidence.filter((e) => e.systemId === params.id));
+    setFindings(systemMapping?.findings ?? []);
+    setEvidence(allEvidence.filter((e) => e.system_id === params.id));
     setReport(
       allReports
-        .filter((r) => r.systemId === params.id)
+        .filter((r) => r.system_id === params.id)
         .sort((a, b) => {
           if (!a.generated_at) return 1;
           if (!b.generated_at) return -1;
@@ -191,14 +188,11 @@ export default function SystemDetailPage({
         <Card className="bg-surface">
           <CardHeader className="flex-row items-start justify-between space-y-0 gap-2">
             <div className="space-y-1.5">
-              <CardTitle>Profile</CardTitle>
+              <CardTitle>Details</CardTitle>
               <CardDescription>
                 Owners, purpose, model lineage, deployment details.
               </CardDescription>
             </div>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href={`/systems/${params.id}/edit`}>Edit</Link>
-            </Button>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-text">
             <p>
@@ -350,49 +344,6 @@ export default function SystemDetailPage({
           </CardContent>
         </Card>
       </div>
-
-      {/* Full-width System Details card */}
-      <Card className="bg-surface">
-        <CardHeader>
-          <CardTitle>System Details</CardTitle>
-          <CardDescription>
-            Full system record as registered in the inventory.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-            <DetailField label="System ID" value={system?.id ?? "—"} />
-            <DetailField label="Created at" value={formatDate(system?.created_at)} />
-            <div className="sm:col-span-2">
-              <DetailField label="Purpose" value={system?.purpose ?? "—"} />
-            </div>
-            <DetailField label="Data types" value={system?.data_types ?? "—"} />
-            <DetailField
-              label="Deployment context"
-              value={system?.deployment_context ?? "—"}
-            />
-            <DetailField label="Vendor" value={system?.vendor ?? "—"} />
-            <div className="flex flex-col gap-1">
-              <span className="font-mono text-xs uppercase tracking-[0.16em] text-primary">
-                Third party
-              </span>
-              {system ? (
-                <Badge
-                  className={
-                    system.is_third_party
-                      ? "w-fit border-warning/30 bg-warning/10 text-warning"
-                      : "w-fit border-success/30 bg-success/10 text-success"
-                  }
-                >
-                  {system.is_third_party ? "Yes" : "No"}
-                </Badge>
-              ) : (
-                <span className="text-sm text-foreground">—</span>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

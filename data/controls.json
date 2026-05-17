@@ -1,16 +1,298 @@
 [
   {
+    "id": "iso-42001-4.1",
+    "framework": "ISO 42001",
+    "title": "Understanding the organization and its context",
+    "category": "Context",
+    "description": "Determine external and internal issues relevant to the purpose of the organization that affect its ability to achieve the intended outcomes of its AI management system.",
+    "risk_domains": ["governance"]
+  },
+  {
+    "id": "iso-42001-4.2",
+    "framework": "ISO 42001",
+    "title": "Understanding needs and expectations of interested parties",
+    "category": "Context",
+    "description": "Determine the interested parties relevant to the AI management system and their relevant requirements, including legal, regulatory, and contractual obligations.",
+    "risk_domains": ["governance", "transparency"]
+  },
+  {
+    "id": "iso-42001-4.3",
+    "framework": "ISO 42001",
+    "title": "Determining the scope of the AI management system",
+    "category": "Context",
+    "description": "Determine the boundaries and applicability of the AI management system to establish its scope, considering external and internal issues and interested party requirements.",
+    "risk_domains": ["governance"]
+  },
+  {
+    "id": "iso-42001-4.4",
+    "framework": "ISO 42001",
+    "title": "AI management system",
+    "category": "Context",
+    "description": "Establish, implement, maintain, and continually improve the AI management system, including the processes needed and their interactions.",
+    "risk_domains": ["governance"]
+  },
+  {
+    "id": "iso-42001-5.1",
+    "framework": "ISO 42001",
+    "title": "Leadership and commitment",
+    "category": "Leadership",
+    "description": "Top management must demonstrate leadership and commitment to the AI management system by taking accountability, ensuring resources, and promoting continual improvement.",
+    "risk_domains": ["governance"]
+  },
+  {
     "id": "iso-42001-5.2",
     "framework": "ISO 42001",
     "title": "AI policy",
-    "category": "Governance",
-    "description": "Document and maintain a policy for the development, provision, or use of AI systems."
+    "category": "Leadership",
+    "description": "Establish, implement, and maintain an AI policy that is appropriate to the purpose of the organization and provides a framework for setting AI objectives.",
+    "risk_domains": ["governance", "transparency"]
+  },
+  {
+    "id": "iso-42001-5.3",
+    "framework": "ISO 42001",
+    "title": "Organizational roles, responsibilities and authorities",
+    "category": "Leadership",
+    "description": "Ensure that responsibilities and authorities for relevant roles are assigned, communicated, and understood within the organization.",
+    "risk_domains": ["governance", "human_oversight"]
+  },
+  {
+    "id": "iso-42001-6.1",
+    "framework": "ISO 42001",
+    "title": "Actions to address risks and opportunities",
+    "category": "Planning",
+    "description": "Determine risks and opportunities that need to be addressed to ensure the AI management system can achieve its intended outcomes and prevent undesired effects.",
+    "risk_domains": ["governance", "risk_management"]
+  },
+  {
+    "id": "iso-42001-6.2",
+    "framework": "ISO 42001",
+    "title": "AI objectives and planning to achieve them",
+    "category": "Planning",
+    "description": "Establish AI objectives at relevant functions, levels, and processes. Objectives must be measurable, monitored, communicated, and updated as appropriate.",
+    "risk_domains": ["governance"]
+  },
+  {
+    "id": "iso-42001-7.1",
+    "framework": "ISO 42001",
+    "title": "Resources",
+    "category": "Support",
+    "description": "Determine and provide the resources needed for the establishment, implementation, maintenance, and continual improvement of the AI management system.",
+    "risk_domains": ["governance"]
+  },
+  {
+    "id": "iso-42001-7.2",
+    "framework": "ISO 42001",
+    "title": "Competence",
+    "category": "Support",
+    "description": "Determine the necessary competence of persons doing work under the organization's control that affects AI performance, and ensure those persons are competent.",
+    "risk_domains": ["governance", "human_oversight"]
+  },
+  {
+    "id": "iso-42001-7.3",
+    "framework": "ISO 42001",
+    "title": "Awareness",
+    "category": "Support",
+    "description": "Persons doing work under the organization's control must be aware of the AI policy, their contribution to the AI management system, and implications of not conforming.",
+    "risk_domains": ["governance", "transparency"]
+  },
+  {
+    "id": "iso-42001-7.4",
+    "framework": "ISO 42001",
+    "title": "Communication",
+    "category": "Support",
+    "description": "Determine internal and external communications relevant to the AI management system, including what, when, with whom, and how to communicate.",
+    "risk_domains": ["governance", "transparency"]
+  },
+  {
+    "id": "iso-42001-7.5",
+    "framework": "ISO 42001",
+    "title": "Documented information",
+    "category": "Support",
+    "description": "Maintain documented information required by the AI management system standard and determined as necessary for the effectiveness of the AI management system.",
+    "risk_domains": ["governance", "documentation"]
+  },
+  {
+    "id": "iso-42001-8.1",
+    "framework": "ISO 42001",
+    "title": "Operational planning and control",
+    "category": "Operations",
+    "description": "Plan, implement, control, and maintain the processes needed to meet requirements for AI system development, deployment, and use.",
+    "risk_domains": ["governance", "risk_management"]
+  },
+  {
+    "id": "iso-42001-8.2",
+    "framework": "ISO 42001",
+    "title": "AI risk assessment",
+    "category": "Operations",
+    "description": "Perform AI risk assessments at planned intervals or when significant changes are proposed. Document and retain results of the AI risk assessment process.",
+    "risk_domains": ["risk_management"]
+  },
+  {
+    "id": "iso-42001-8.3",
+    "framework": "ISO 42001",
+    "title": "AI risk treatment",
+    "category": "Operations",
+    "description": "Determine and apply appropriate risk treatment options. Develop and implement a risk treatment plan and document results.",
+    "risk_domains": ["risk_management"]
+  },
+  {
+    "id": "iso-42001-8.4",
+    "framework": "ISO 42001",
+    "title": "Documentation of AI system",
+    "category": "Operations",
+    "description": "Document AI systems including intended purpose, design specifications, data used for training and testing, performance metrics, and known limitations.",
+    "risk_domains": ["documentation", "transparency"]
+  },
+  {
+    "id": "iso-42001-8.5",
+    "framework": "ISO 42001",
+    "title": "AI system impact assessment",
+    "category": "Operations",
+    "description": "Conduct impact assessments to identify and evaluate actual and potential impacts of AI systems on individuals, groups, and society.",
+    "risk_domains": ["risk_management", "human_oversight"]
+  },
+  {
+    "id": "iso-42001-9.1",
+    "framework": "ISO 42001",
+    "title": "Monitoring, measurement, analysis and evaluation",
+    "category": "Performance",
+    "description": "Determine what needs to be monitored and measured, methods for monitoring and measurement, and when results must be analyzed and evaluated.",
+    "risk_domains": ["governance", "risk_management"]
+  },
+  {
+    "id": "iso-42001-9.2",
+    "framework": "ISO 42001",
+    "title": "Internal audit",
+    "category": "Performance",
+    "description": "Conduct internal audits at planned intervals to provide information on whether the AI management system conforms to requirements and is effectively implemented.",
+    "risk_domains": ["governance"]
+  },
+  {
+    "id": "iso-42001-9.3",
+    "framework": "ISO 42001",
+    "title": "Management review",
+    "category": "Performance",
+    "description": "Top management must review the AI management system at planned intervals to ensure its continuing suitability, adequacy, effectiveness, and alignment with strategy.",
+    "risk_domains": ["governance"]
+  },
+  {
+    "id": "iso-42001-10.1",
+    "framework": "ISO 42001",
+    "title": "Continual improvement",
+    "category": "Improvement",
+    "description": "Continually improve the suitability, adequacy, and effectiveness of the AI management system.",
+    "risk_domains": ["governance"]
+  },
+  {
+    "id": "iso-42001-10.2",
+    "framework": "ISO 42001",
+    "title": "Nonconformity and corrective action",
+    "category": "Improvement",
+    "description": "When nonconformity occurs, react to it, evaluate the need for action, implement corrective action, and review the effectiveness of corrective actions taken.",
+    "risk_domains": ["governance", "risk_management"]
+  },
+  {
+    "id": "euaa-6",
+    "framework": "EU AI Act",
+    "title": "Classification of AI systems as high-risk",
+    "category": "Classification",
+    "description": "AI systems referred to in Annex III are considered high-risk where they pose a significant risk of harm to health, safety, or fundamental rights of persons.",
+    "risk_domains": ["risk_management", "governance"]
   },
   {
     "id": "euaa-9",
     "framework": "EU AI Act",
     "title": "Risk management system",
-    "category": "High-risk systems",
-    "description": "Establish, implement, document, and maintain a risk management system throughout the lifecycle."
+    "category": "High-risk obligations",
+    "description": "Establish, implement, document, and maintain a risk management system as a continuous iterative process throughout the entire lifecycle of the high-risk AI system.",
+    "risk_domains": ["risk_management"]
+  },
+  {
+    "id": "euaa-10",
+    "framework": "EU AI Act",
+    "title": "Data and data governance",
+    "category": "High-risk obligations",
+    "description": "Training, validation, and testing data sets must meet quality criteria including relevance, representativeness, and freedom from errors and complete enough.",
+    "risk_domains": ["data", "risk_management"]
+  },
+  {
+    "id": "euaa-11",
+    "framework": "EU AI Act",
+    "title": "Technical documentation",
+    "category": "High-risk obligations",
+    "description": "Prepare technical documentation before placing on market and keep it up to date. Documentation must demonstrate compliance and provide authorities with necessary information.",
+    "risk_domains": ["documentation", "transparency"]
+  },
+  {
+    "id": "euaa-12",
+    "framework": "EU AI Act",
+    "title": "Record-keeping and logging",
+    "category": "High-risk obligations",
+    "description": "High-risk AI systems must have logging capabilities enabling automatic recording of events throughout the system lifetime to ensure traceability.",
+    "risk_domains": ["documentation", "transparency"]
+  },
+  {
+    "id": "euaa-13",
+    "framework": "EU AI Act",
+    "title": "Transparency and provision of information to deployers",
+    "category": "High-risk obligations",
+    "description": "Ensure high-risk AI systems are sufficiently transparent so deployers can interpret output and use it appropriately. Provide instructions for use.",
+    "risk_domains": ["transparency", "human_oversight"]
+  },
+  {
+    "id": "euaa-14",
+    "framework": "EU AI Act",
+    "title": "Human oversight",
+    "category": "High-risk obligations",
+    "description": "Design and develop high-risk AI systems to be effectively overseen by natural persons. Enable those overseeing to understand capabilities and limitations and intervene.",
+    "risk_domains": ["human_oversight"]
+  },
+  {
+    "id": "euaa-15",
+    "framework": "EU AI Act",
+    "title": "Accuracy, robustness and cybersecurity",
+    "category": "High-risk obligations",
+    "description": "High-risk AI systems must achieve appropriate levels of accuracy, robustness, and cybersecurity and perform consistently in respect to those metrics throughout lifecycle.",
+    "risk_domains": ["risk_management", "data"]
+  },
+  {
+    "id": "euaa-17",
+    "framework": "EU AI Act",
+    "title": "Quality management system",
+    "category": "High-risk obligations",
+    "description": "Providers of high-risk AI systems must put a quality management system in place ensuring compliance. System must cover strategy, design, development, and monitoring.",
+    "risk_domains": ["governance", "risk_management"]
+  },
+  {
+    "id": "euaa-26",
+    "framework": "EU AI Act",
+    "title": "Obligations of deployers of high-risk AI systems",
+    "category": "Deployer obligations",
+    "description": "Deployers must use high-risk AI systems in accordance with instructions, assign human oversight to competent persons, and monitor operation for risks.",
+    "risk_domains": ["human_oversight", "governance"]
+  },
+  {
+    "id": "euaa-27",
+    "framework": "EU AI Act",
+    "title": "Fundamental rights impact assessment",
+    "category": "Deployer obligations",
+    "description": "Deployers of high-risk AI systems must perform a fundamental rights impact assessment prior to putting the system into use in certain high-risk domains.",
+    "risk_domains": ["risk_management", "human_oversight"]
+  },
+  {
+    "id": "euaa-50",
+    "framework": "EU AI Act",
+    "title": "Transparency obligations for certain AI systems",
+    "category": "Transparency",
+    "description": "Providers must ensure AI systems intended to interact with natural persons are designed so persons are informed they are interacting with an AI system.",
+    "risk_domains": ["transparency"]
+  },
+  {
+    "id": "euaa-72",
+    "framework": "EU AI Act",
+    "title": "Registration of high-risk AI systems",
+    "category": "Registration",
+    "description": "Before placing a high-risk AI system on the market, providers must register the system in the EU database maintained by the Commission.",
+    "risk_domains": ["governance", "documentation"]
   }
 ]

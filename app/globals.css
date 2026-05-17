@@ -84,3 +84,15 @@
     text-wrap: balance;
   }
 }
+
+@media print {
+  aside,
+  nav,
+  header,
+  button {
+    display: none !important;
+  }
+  .print-report {
+    break-inside: avoid;
+  }
+}

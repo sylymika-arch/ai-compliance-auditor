@@ -10,7 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 
-import { assessRisk, RiskAssessmentResult } from "@/lib/actions/groq";
+import { assessRisk, IdentifiedRisk, RiskAssessmentResult } from "@/lib/actions/groq";
 import {
   ASSESSMENTS_KEY,
   AssessmentRecord,
@@ -34,6 +34,20 @@ import {
 type LoadState = {
   system: AISystem | null;
   organization: Organization | null;
+};
+
+const severityIcon: Record<IdentifiedRisk["severity"], JSX.Element> = {
+  critical: <XCircle className="h-4 w-4 shrink-0 text-danger" />,
+  high: <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />,
+  medium: <Shield className="h-4 w-4 shrink-0 text-primary" />,
+  low: <CheckCircle className="h-4 w-4 shrink-0 text-success" />,
+};
+
+const severityStyles: Record<IdentifiedRisk["severity"], string> = {
+  critical: "border-danger/30 bg-danger/10 text-danger",
+  high: "border-warning/30 bg-warning/10 text-warning",
+  medium: "border-primary/30 bg-primary/10 text-primary",
+  low: "border-success/30 bg-success/10 text-success",
 };
 
 const tierStyles: Record<
@@ -134,7 +148,6 @@ export default function AssessSystemPage({
 
     setSaving(true);
     setError(null);
-    console.log(data.system.name);
     try {
       saveAssessment({
         system_id: params.id,
@@ -200,118 +213,107 @@ export default function AssessSystemPage({
           </Button>
 
           {error ? <p className="text-sm text-danger">{error}</p> : null}
-          {success ? <p className="text-sm text-success">{success}</p> : null}
         </CardContent>
       </Card>
 
       {result ? (
-        <div className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
-          <Card className="bg-surface">
-            <CardHeader>
-              <CardTitle>Assessment Summary</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <Badge
-                className={`gap-2 px-4 py-2 text-sm ${tierStyles[result.risk_tier].badge}`}
-              >
-                {tierStyles[result.risk_tier].icon}
-                {result.risk_tier} risk
-              </Badge>
+        <>
+          <div className="grid gap-4 xl:grid-cols-[1fr_2fr]">
+            <Card className="bg-surface">
+              <CardHeader>
+                <CardTitle>Assessment Summary</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <Badge
+                  className={`gap-2 px-4 py-2 text-sm ${tierStyles[result.risk_tier].badge}`}
+                >
+                  {tierStyles[result.risk_tier].icon}
+                  {result.risk_tier} risk
+                </Badge>
 
-              <div className="space-y-3">
-                <div className="flex items-end justify-between">
-                  <span className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
-                    Risk score
-                  </span>
-                  <span className="text-3xl font-semibold text-foreground">
-                    {riskScore} / 100
-                  </span>
+                <div className="space-y-3">
+                  <div className="flex items-end justify-between">
+                    <span className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
+                      Risk score
+                    </span>
+                    <span className="text-3xl font-semibold text-foreground">
+                      {riskScore} / 100
+                    </span>
+                  </div>
+                  <div className="h-3 rounded-full bg-background">
+                    <div
+                      className="h-3 rounded-full bg-primary transition-all"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, riskScore))}%`,
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="h-3 rounded-full bg-background">
+
+                <div className="rounded-xl border border-border bg-background p-4">
+                  <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
+                    AI Reasoning
+                  </p>
+                  <p className="mt-3 text-sm leading-7 text-muted-text">
+                    {result.reasoning}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-surface h-full">
+              <CardHeader className="pb-3">
+                <CardTitle>Identified Risks</CardTitle>
+                <CardDescription>
+                  {result.identified_risks?.length ?? 0} risks detected
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {result.identified_risks?.map((risk, index) => (
                   <div
-                    className="h-3 rounded-full bg-primary transition-all"
-                    style={{
-                      width: `${Math.max(0, Math.min(100, riskScore))}%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-border bg-background p-4">
-                <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
-                  AI Reasoning
-                </p>
-                <p className="mt-3 text-sm leading-7 text-muted-text">
-                  {result.reasoning}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="space-y-4">
-            <Card className="bg-surface">
-              <CardHeader>
-                <CardTitle>Relevant Articles</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-2">
-                {result.relevant_articles.map((article) => (
-                  <Badge key={article} className="bg-primary-glow text-primary">
-                    {article}
-                  </Badge>
+                    key={index}
+                    className="rounded-lg border border-border bg-background px-4 py-3"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {severityIcon[risk.severity]}
+                        <span className="text-sm font-medium text-foreground truncate">
+                          {risk.title}
+                        </span>
+                      </div>
+                      <Badge className={`shrink-0 ${severityStyles[risk.severity]}`}>
+                        {risk.severity}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-text pl-6 line-clamp-2">
+                      {risk.description}
+                    </p>
+                  </div>
                 ))}
               </CardContent>
             </Card>
-
-            <Card className="bg-surface">
-              <CardHeader>
-                <CardTitle>ISO 42001 Clauses</CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-2">
-                {result.iso_42001_clauses.map((clause) => (
-                  <Badge key={clause} className="bg-background text-muted-text">
-                    {clause}
-                  </Badge>
-                ))}
-              </CardContent>
-            </Card>
-
-            <Card className="bg-surface">
-              <CardHeader>
-                <CardTitle>Recommendations</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ol className="space-y-3 text-sm text-muted-text">
-                  {result.recommendations.map((recommendation, index) => (
-                    <li key={recommendation} className="flex gap-3">
-                      <span className="font-mono text-primary">
-                        {index + 1}.
-                      </span>
-                      <span>{recommendation}</span>
-                    </li>
-                  ))}
-                </ol>
-              </CardContent>
-            </Card>
-
-            <div className="flex flex-wrap gap-3">
-              <Button onClick={handleSave} disabled={saving}>
-                {saving ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  "Save Assessment"
-                )}
-              </Button>
-              {success ? (
-                <Button variant="outline" asChild>
-                  <Link href="/assessments">View All Assessments</Link>
-                </Button>
-              ) : null}
-            </div>
           </div>
-        </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={handleSave} disabled={saving}>
+              {saving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save Assessment"
+              )}
+            </Button>
+            {success ? (
+              <Button variant="outline" asChild>
+                <Link href={`/systems/${params.id}/mapping`}>
+                  Go to Compliance Mapping →
+                </Link>
+              </Button>
+            ) : null}
+          </div>
+        </>
       ) : null}
     </div>
   );

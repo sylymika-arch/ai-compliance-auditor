@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ClipboardList,
   FileSearch,
   FileText,
   GitBranch,
@@ -21,7 +20,6 @@ const workspaceItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/organization", label: "Organization", icon: Building2 },
   { href: "/systems", label: "Systems", icon: ShieldCheck },
-  { href: "/assessments", label: "Assessments", icon: ClipboardList },
   { href: "/reports", label: "Reports", icon: FileSearch },
   { href: "/settings", label: "Settings", icon: Settings2 },
 ];

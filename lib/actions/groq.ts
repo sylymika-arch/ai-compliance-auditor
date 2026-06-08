@@ -27,6 +27,14 @@ interface Organization {
   ai_governance_owner: string;
 }
 
+export interface IdentifiedRisk {
+  title: string;
+  severity: "critical" | "high" | "medium" | "low";
+  category: string;
+  description: string;
+  mitigation: string;
+}
+
 export interface RiskAssessmentResult {
   risk_tier: "unacceptable" | "high" | "limited" | "minimal";
   risk_score: number;
@@ -34,6 +42,7 @@ export interface RiskAssessmentResult {
   relevant_articles: string[];
   recommendations: string[];
   iso_42001_clauses: string[];
+  identified_risks: IdentifiedRisk[];
   assessed_at: string;
 }
 
@@ -45,7 +54,7 @@ export async function assessRisk(
     const completion = await groq.chat.completions.create({
       model: "llama-3.1-8b-instant",
       temperature: 0.1,
-      max_completion_tokens: 1000,
+      max_completion_tokens: 1500,
       response_format: { type: "json_object" },
       messages: [
         {
@@ -80,8 +89,25 @@ Return ONLY this JSON:
   "reasoning": "2-3 sentences explaining the risk tier decision",
   "relevant_articles": ["EU AI Act Article X", "Annex III item Y"],
   "recommendations": ["recommendation 1", "recommendation 2", "recommendation 3"],
-  "iso_42001_clauses": ["ISO 42001 clause X.X", "clause Y.Y"]
-}`,
+  "iso_42001_clauses": ["ISO 42001 clause X.X", "clause Y.Y"],
+  "identified_risks": [
+    {
+      "title": "Short risk title",
+      "severity": "critical" | "high" | "medium" | "low",
+      "category": "Data Privacy" | "Human Oversight" | "Transparency" | "Fairness & Bias" | "Security & Robustness" | "Regulatory Compliance",
+      "description": "1-2 sentences explaining why this is a risk for this specific system",
+      "mitigation": "One actionable step to mitigate this risk"
+    }
+  ]
+}
+
+Rules for identified_risks:
+- Minimum 5, maximum 10 risks
+- Must be specific to this system — not generic
+- At least 1 critical if risk_score > 70
+- At least 2 high if risk_score > 50
+- Order by severity: critical first, then high, medium, low
+- Each risk must be unique — no duplicates`,
         },
       ],
     });

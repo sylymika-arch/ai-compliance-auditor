@@ -174,17 +174,30 @@ export default function AssessmentsPage() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="run" className="space-y-4">
-          <div className="space-y-4 rounded-xl border border-border bg-background/40 p-5">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <label className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="shrink-0 font-mono text-xs uppercase tracking-[0.18em] text-primary">
+        <TabsContent value="run" className="space-y-6">
+          <Card className="bg-surface">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="rounded-lg bg-primary-glow p-2">
+                  <Bot className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle>AI Risk Assessment Runner</CardTitle>
+                  <CardDescription>
+                    Select a system and generate a risk assessment using Llama 3.3 70B
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <p className="font-mono text-xs uppercase tracking-widest text-primary">
                   Select System
-                </span>
+                </p>
                 <select
                   value={selectedSystemId}
                   onChange={(event) => setSelectedSystemId(event.target.value)}
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 text-sm outline-none transition focus:border-primary"
+                  className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none transition focus:border-primary"
                   disabled={systems.length === 0}
                 >
                   {systems.map((system) => (
@@ -193,45 +206,116 @@ export default function AssessmentsPage() {
                     </option>
                   ))}
                 </select>
-              </label>
-
-              <Button
-                onClick={runAssessment}
-                disabled={running || !selectedSystem || !organization || systems.length === 0}
-              >
-                {running ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Analyzing with AI...
-                  </>
-                ) : (
-                  "Run Risk Assessment"
-                )}
-              </Button>
-            </div>
-
-            {systems.length === 0 ? (
-              <div className="rounded-lg border border-border bg-surface px-4 py-4 text-sm text-muted-text">
-                No systems registered yet.{" "}
-                <Link className="text-primary hover:text-primary-hover" href="/systems/new">
-                  Register your first system
-                </Link>
               </div>
-            ) : selectedSystem ? (
-              <div className="rounded-lg border border-border bg-surface px-4 py-3 text-sm">
-                <span className="text-muted-text">System:</span>{" "}
-                <span className="text-foreground">{selectedSystem.name}</span>
-                <span className="mx-3 text-border">·</span>
-                <span className="text-muted-text">Org:</span>{" "}
-                <span className="text-foreground">{organization?.name ?? "Unknown"}</span>
-                <span className="mx-3 text-border">·</span>
-                <span className="text-muted-text">Industry:</span>{" "}
-                <span className="text-foreground">{organization?.industry ?? "Unknown"}</span>
-              </div>
-            ) : null}
 
-            {error ? <p className="text-sm text-danger">{error}</p> : null}
-          </div>
+              {selectedSystem && (
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-lg border border-border bg-background p-3">
+                    <p className="font-mono text-xs text-muted-text uppercase tracking-widest">System</p>
+                    <p className="mt-1 text-sm font-medium text-foreground truncate">
+                      {selectedSystem.name}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-background p-3">
+                    <p className="font-mono text-xs text-muted-text uppercase tracking-widest">Department</p>
+                    <p className="mt-1 text-sm font-medium text-foreground">
+                      {selectedSystem.department}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-background p-3">
+                    <p className="font-mono text-xs text-muted-text uppercase tracking-widest">Vendor</p>
+                    <p className="mt-1 text-sm font-medium text-foreground">
+                      {selectedSystem.vendor}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {organization && (
+                <div className="flex items-center gap-6 rounded-lg border border-border bg-background px-4 py-3 text-sm">
+                  <div>
+                    <span className="text-muted-text">Organization: </span>
+                    <span className="font-medium text-foreground">{organization.name}</span>
+                  </div>
+                  <div className="h-4 w-px bg-border" />
+                  <div>
+                    <span className="text-muted-text">Industry: </span>
+                    <span className="font-medium text-foreground">{organization.industry}</span>
+                  </div>
+                  <div className="h-4 w-px bg-border" />
+                  <div>
+                    <span className="text-muted-text">EU Member: </span>
+                    <span className="font-medium text-foreground">
+                      {organization.eu_member ? "Yes" : "No"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-lg border border-primary/20 bg-primary-glow/30 px-4 py-3">
+                <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
+                  Assessment includes
+                </p>
+                <div className="grid grid-cols-2 gap-2 text-xs text-muted-text">
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    EU AI Act risk tier classification
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    ISO 42001 clause identification
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    Risk score 0–100
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    Identified risks by category
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    Actionable recommendations
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                    Relevant regulatory articles
+                  </div>
+                </div>
+              </div>
+
+              {systems.length === 0 && (
+                <div className="rounded-lg border border-border bg-background px-4 py-4 text-sm text-muted-text">
+                  No systems registered yet.{" "}
+                  <Link className="text-primary hover:underline" href="/systems/new">
+                    Register your first system →
+                  </Link>
+                </div>
+              )}
+
+              {error && <p className="text-sm text-danger">{error}</p>}
+
+              <div className="flex justify-end">
+                <Button
+                  size="lg"
+                  onClick={runAssessment}
+                  disabled={running || !selectedSystem || !organization || systems.length === 0}
+                >
+                  {running ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Analyzing with AI...
+                    </>
+                  ) : (
+                    <>
+                      <Shield className="mr-2 h-4 w-4" />
+                      Run Risk Assessment
+                    </>
+                  )}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
 
           {result ? (
             <div ref={resultRef} className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
